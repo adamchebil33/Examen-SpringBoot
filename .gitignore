@@ -1,0 +1,13 @@
+# Fichiers générés par Maven
+target/
+
+# Fichiers propres à l'IDE
+.idea/
+*.iml
+.vscode/
+
+# Secrets locaux : ne jamais les publier sur GitHub
+.env
+
+# Journaux
+*.log
