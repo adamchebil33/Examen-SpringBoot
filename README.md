@@ -10,6 +10,12 @@ Mini-projet Spring Boot (5ème GL) : gestion d'un atelier de réparation d'appar
 | discovery-service | 8761 | Annuaire des microservices (Eureka) |
 | gateway-service | 8888 | Point d'entrée unique, routage dynamique |
 
+## Services fonctionnels
+
+| Service | Port | BD | Rôle |
+|---|---|---|---|
+| appareil-service | 8081 | bd-appareil | Clients, appareils déposés et leurs accessoires |
+
 ## Démarrage
 
 Technologies : Java 17+, Spring Boot 4.2.0, Spring Cloud 2026.0.0.
@@ -19,5 +25,11 @@ Démarrer les services dans cet ordre, chacun dans son dossier, avec `./mvnw spr
 1. config-service
 2. discovery-service
 3. gateway-service
+4. appareil-service (MySQL doit être démarré)
 
-Interface d'Eureka : http://localhost:8761
+Dans IntelliJ IDEA : ouvrir le dossier racine, chaque service est chargé comme un module Maven.
+
+Les identifiants MySQL par défaut sont `root` sans mot de passe. Pour les changer, définir les variables d'environnement `DB_USERNAME` et `DB_PASSWORD`.
+
+- Interface d'Eureka : http://localhost:8761
+- Swagger de appareil-service : http://localhost:8081/swagger-ui.html
