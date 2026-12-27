@@ -16,6 +16,9 @@ Mini-projet Spring Boot (5ème GL) : gestion d'un atelier de réparation d'appar
 |---|---|---|---|
 | appareil-service | 8081 | bd-appareil | Clients, appareils déposés et leurs accessoires |
 | piece-service | 8082 | bd-piece | Pièces de rechange et mouvements de stock |
+| reparation-service | 8083 | bd-reparation | Réparations et pièces utilisées |
+
+`reparation-service` communique avec `appareil-service` et `piece-service` de façon synchrone avec OpenFeign : il vérifie que l'appareil existe et retire du stock les pièces utilisées.
 
 ## Démarrage
 
@@ -26,7 +29,7 @@ Démarrer les services dans cet ordre, chacun dans son dossier, avec `./mvnw spr
 1. config-service
 2. discovery-service
 3. gateway-service
-4. appareil-service et piece-service (MySQL doit être démarré)
+4. appareil-service, piece-service et reparation-service (MySQL doit être démarré)
 
 Dans IntelliJ IDEA : ouvrir le dossier racine, chaque service est chargé comme un module Maven.
 
@@ -35,3 +38,4 @@ Les identifiants MySQL par défaut sont `root` sans mot de passe. Pour les chang
 - Interface d'Eureka : http://localhost:8761
 - Swagger de appareil-service : http://localhost:8081/swagger-ui.html
 - Swagger de piece-service : http://localhost:8082/swagger-ui.html
+- Swagger de reparation-service : http://localhost:8083/swagger-ui.html
