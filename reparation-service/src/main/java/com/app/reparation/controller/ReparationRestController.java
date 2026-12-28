@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.AllArgsConstructor;
+import org.springframework.amqp.AmqpException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -105,13 +106,22 @@ public class ReparationRestController {
             @ApiResponse(responseCode = "200", description = "Réparation terminée et coût calculé",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Reparation.class))),
             @ApiResponse(responseCode = "409", description = "Réparation non terminée",
+                    content = @Content(mediaType = "text/plain", schema = @Schema(type = "string"))),
+            @ApiResponse(responseCode = "503", description = "appareil-service ou RabbitMQ indisponible",
                     content = @Content(mediaType = "text/plain", schema = @Schema(type = "string")))
     })
     public ResponseEntity<?> terminer(@RequestParam int reparationId, @RequestParam double mainOeuvre) {
-        Reparation r = iServiceReparation.terminerReparation(reparationId, mainOeuvre);
-        if (r != null)
-            return new ResponseEntity<>(r, HttpStatus.OK);
-        else
-            return new ResponseEntity<>("Réparation inexistante ou déjà terminée, ou main d'oeuvre négative", HttpStatus.CONFLICT);
+        try {
+            Reparation r = iServiceReparation.terminerReparation(reparationId, mainOeuvre);
+            if (r != null)
+                return new ResponseEntity<>(r, HttpStatus.OK);
+            else
+                return new ResponseEntity<>("Réparation inexistante ou déjà terminée, ou main d'oeuvre négative",
+                        HttpStatus.CONFLICT);
+        } catch (FeignException e) {
+            return new ResponseEntity<>("Le service des appareils est indisponible", HttpStatus.SERVICE_UNAVAILABLE);
+        } catch (AmqpException e) {
+            return new ResponseEntity<>("RabbitMQ est indisponible, la réparation reste en cours", HttpStatus.SERVICE_UNAVAILABLE);
+        }
     }
 }

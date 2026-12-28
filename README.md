@@ -17,8 +17,11 @@ Mini-projet Spring Boot (5ème GL) : gestion d'un atelier de réparation d'appar
 | appareil-service | 8081 | bd-appareil | Clients, appareils déposés et leurs accessoires |
 | piece-service | 8082 | bd-piece | Pièces de rechange et mouvements de stock |
 | reparation-service | 8083 | bd-reparation | Réparations et pièces utilisées |
+| notification-service | 8084 | bd-notification | Notifications envoyées aux clients |
 
 `reparation-service` communique avec `appareil-service` et `piece-service` de façon synchrone avec OpenFeign : il vérifie que l'appareil existe et retire du stock les pièces utilisées.
+
+Quand une réparation est terminée, `reparation-service` envoie un message à `notification-service` de façon asynchrone avec RabbitMQ. Le message reste dans la file d'attente si `notification-service` est arrêté.
 
 ## Démarrage
 
@@ -29,7 +32,11 @@ Démarrer les services dans cet ordre, chacun dans son dossier, avec `./mvnw spr
 1. config-service
 2. discovery-service
 3. gateway-service
-4. appareil-service, piece-service et reparation-service (MySQL doit être démarré)
+4. appareil-service et piece-service (MySQL doit être démarré)
+5. notification-service (RabbitMQ doit être démarré) : il crée l'exchange et la file d'attente, il faut donc le démarrer avant reparation-service la première fois
+6. reparation-service
+
+RabbitMQ est lancé avec Docker : `docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3-management` (ensuite `docker start rabbitmq`).
 
 Dans IntelliJ IDEA : ouvrir le dossier racine, chaque service est chargé comme un module Maven.
 
@@ -39,3 +46,5 @@ Les identifiants MySQL par défaut sont `root` sans mot de passe. Pour les chang
 - Swagger de appareil-service : http://localhost:8081/swagger-ui.html
 - Swagger de piece-service : http://localhost:8082/swagger-ui.html
 - Swagger de reparation-service : http://localhost:8083/swagger-ui.html
+- Swagger de notification-service : http://localhost:8084/swagger-ui.html
+- Interface de RabbitMQ : http://localhost:15672 (guest / guest)

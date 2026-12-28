@@ -15,5 +15,6 @@ public class Appareil {
     private String marque;
     private String modele;
     private String numeroSerie;
+    private int clientId;
     private String nomClient;
 }

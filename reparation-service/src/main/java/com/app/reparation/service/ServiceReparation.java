@@ -2,18 +2,22 @@ package com.app.reparation.service;
 
 import com.app.reparation.clients.AppareilRestClient;
 import com.app.reparation.clients.PieceRestClient;
+import com.app.reparation.config.RabbitConfig;
 import com.app.reparation.entities.LignePiece;
 import com.app.reparation.entities.Reparation;
+import com.app.reparation.event.ReparationEvent;
 import com.app.reparation.model.Appareil;
 import com.app.reparation.model.Piece;
 import com.app.reparation.repository.LignePieceRepository;
 import com.app.reparation.repository.ReparationRepository;
 import feign.FeignException;
 import lombok.AllArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -32,6 +36,7 @@ public class ServiceReparation implements IServiceReparation {
     private final LignePieceRepository lignePieceRepository;
     private final AppareilRestClient appareilRestClient;
     private final PieceRestClient pieceRestClient;
+    private final RabbitTemplate rabbitTemplate;
 
     // retourne null si l'appareil n'existe pas dans appareil-service
     @Override
@@ -109,12 +114,21 @@ public class ServiceReparation implements IServiceReparation {
         return lignePieceRepository.findAllByReparationId(reparationId);
     }
 
-    // retourne null si la réparation n'existe pas ou est déjà terminée, ou si la main d'oeuvre est négative
+    /**
+     * Termine la réparation puis envoie un message à notification-service à travers RabbitMQ.
+     * Si l'envoi échoue (RabbitMQ arrêté), la transaction est annulée : la réparation reste en cours
+     * et on peut réessayer, le client ne rate donc pas sa notification.
+     * Retourne null si la réparation n'existe pas ou est déjà terminée, ou si la main d'oeuvre est négative.
+     */
     @Override
+    @Transactional
     public Reparation terminerReparation(int reparationId, double mainOeuvre) {
         Optional<Reparation> reparation = reparationRepository.findById(reparationId);
         if (reparation.isEmpty() || reparation.get().getEtat().equals("TERMINEE") || mainOeuvre < 0)
             return null;
+
+        // appel synchrone : le message doit contenir le client et l'appareil
+        Appareil appareil = appareilRestClient.getAppareilById(reparation.get().getAppareilId());
 
         // coût total = main d'oeuvre + prix des pièces utilisées
         double total = mainOeuvre;
@@ -124,7 +138,21 @@ public class ServiceReparation implements IServiceReparation {
         reparation.get().setCoutTotal(total);
         reparation.get().setEtat("TERMINEE");
         reparation.get().setDateFin(LocalDateTime.now());
-        return reparationRepository.save(reparation.get());
+        Reparation terminee = reparationRepository.save(reparation.get());
+        terminee.setAppareil(appareil);
+
+        // envoi asynchrone : on n'attend pas que notification-service traite le message
+        ReparationEvent event = new ReparationEvent(terminee.getId(),
+                appareil.getClientId(),
+                appareil.getNomClient(),
+                appareil.getMarque() + " " + appareil.getModele(),
+                terminee.getCoutTotal(),
+                terminee.getDateFin());
+        rabbitTemplate.convertAndSend(
+                RabbitConfig.REPARATIONS_EXCHANGE,
+                RabbitConfig.ROUTING_KEY_REPARATION_TERMINEE,
+                event);
+        return terminee;
     }
 
     // en consultation, la réparation reste affichée même si appareil-service est indisponible
