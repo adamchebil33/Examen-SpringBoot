@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,6 +36,7 @@ public class NotificationRestController {
     }
 
     @PostMapping("marquerlue")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Notification marquée comme lue",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Notification.class))),
