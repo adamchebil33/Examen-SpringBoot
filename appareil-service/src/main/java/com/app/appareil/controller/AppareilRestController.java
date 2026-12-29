@@ -10,6 +10,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class AppareilRestController {
     }
 
     @PostMapping("add")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Appareil ajouté",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = AppareilDTO.class))),
@@ -43,23 +45,14 @@ public class AppareilRestController {
             return new ResponseEntity<>("Client inexistant ou numéro de série déjà enregistré", HttpStatus.CONFLICT);
     }
 
-    // cette action sera aussi appelée par reparation-service
+    // cette action est aussi appelée par reparation-service (réponse vide si l'appareil n'existe pas)
     @GetMapping("{id}")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Appareil trouvé",
-                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = AppareilDTO.class))),
-            @ApiResponse(responseCode = "404", description = "Appareil introuvable",
-                    content = @Content(mediaType = "text/plain", schema = @Schema(type = "string")))
-    })
-    public ResponseEntity<?> getById(@PathVariable int id) {
-        AppareilDTO a = iServiceAppareil.getAppareilById(id);
-        if (a != null)
-            return new ResponseEntity<>(a, HttpStatus.OK);
-        else
-            return new ResponseEntity<>("Appareil introuvable", HttpStatus.NOT_FOUND);
+    public AppareilDTO getById(@PathVariable int id) {
+        return iServiceAppareil.getAppareilById(id);
     }
 
     @PostMapping("addaccessoire")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public ResponseEntity<?> addAccessoire(@RequestParam int appareilId, @RequestParam int accessoireId) {
         AppareilDTO a = iServiceAppareil.addAccessoireToAppareil(appareilId, accessoireId);
         if (a != null)

@@ -1,6 +1,7 @@
 package com.app.security.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,25 +31,30 @@ import javax.crypto.spec.SecretKeySpec;
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity // active @PreAuthorize dans les contrôleurs
+@RequiredArgsConstructor
 public class SecurityConfig {
 
     // clé secrète reçue de config-service
     @Value("${jwt-secret}")
     private String secretKey;
 
+    private final UserDetailsService userDetailsService;
+
     /**
      * Filtre des requêtes : pas de session (STATELESS), inscription, connexion et Swagger
      * accessibles à tous, un JWT valide est exigé pour le reste.
+     * /error permet d'afficher la vraie erreur (400...) à un visiteur non connecté.
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
         return httpSecurity
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(ar -> ar.requestMatchers("/registration/appuser", "/auth/login", "/error",
+                .authorizeHttpRequests(ar -> ar.requestMatchers("/registration/appuser", "/auth/login/**", "/error",
                         "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll())
                 .authorizeHttpRequests(ar -> ar.anyRequest().authenticated())
                 .oauth2ResourceServer(oa -> oa.jwt(Customizer.withDefaults()))
+                .userDetailsService(userDetailsService)
                 .build();
     }
 

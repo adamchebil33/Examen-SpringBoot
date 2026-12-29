@@ -5,6 +5,7 @@ import com.app.appareil.service.IServiceAccessoire;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class AccessoireRestController {
     }
 
     @PostMapping("add")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public ResponseEntity<?> add(@RequestBody Accessoire accessoire) {
         Accessoire a = iServiceAccessoire.addAccessoire(accessoire);
         if (a != null)
