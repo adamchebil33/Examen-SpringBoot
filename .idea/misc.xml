@@ -11,6 +11,7 @@
         <option value="$PROJECT_DIR$/piece-service/pom.xml" />
         <option value="$PROJECT_DIR$/reparation-service/pom.xml" />
         <option value="$PROJECT_DIR$/notification-service/pom.xml" />
+        <option value="$PROJECT_DIR$/security-service/pom.xml" />
       </list>
     </option>
   </component>

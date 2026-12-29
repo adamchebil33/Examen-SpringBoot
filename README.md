@@ -18,10 +18,19 @@ Mini-projet Spring Boot (5ème GL) : gestion d'un atelier de réparation d'appar
 | piece-service | 8082 | bd-piece | Pièces de rechange et mouvements de stock |
 | reparation-service | 8083 | bd-reparation | Réparations et pièces utilisées |
 | notification-service | 8084 | bd-notification | Notifications envoyées aux clients |
+| security-service | 8085 | bd-security | Utilisateurs, rôles et génération des JWT |
 
 `reparation-service` communique avec `appareil-service` et `piece-service` de façon synchrone avec OpenFeign : il vérifie que l'appareil existe et retire du stock les pièces utilisées.
 
 Quand une réparation est terminée, `reparation-service` envoie un message à `notification-service` de façon asynchrone avec RabbitMQ. Le message reste dans la file d'attente si `notification-service` est arrêté.
+
+## Sécurité
+
+`security-service` gère l'inscription (`/registration/appuser`) et la connexion (`/auth/login`), qui retourne un JWT signé avec HS512.
+
+La clé secrète n'est pas dans le code : elle est fournie à config-service par la variable d'environnement `JWT_SECRET` (64 caractères), puis config-service la transmet aux autres services. Pour en générer une : `openssl rand -hex 32`.
+
+Comptes de démonstration (données fictives, à utiliser seulement en local) : `admin` / `admin123` (rôles ADMIN et USER) et `user` / `user123` (rôle USER).
 
 ## Démarrage
 
@@ -29,10 +38,10 @@ Technologies : Java 17+, Spring Boot 4.2.0, Spring Cloud 2026.0.0.
 
 Démarrer les services dans cet ordre, chacun dans son dossier, avec `./mvnw spring-boot:run` :
 
-1. config-service
+1. config-service, avec la variable d'environnement `JWT_SECRET`
 2. discovery-service
 3. gateway-service
-4. appareil-service et piece-service (MySQL doit être démarré)
+4. security-service, appareil-service et piece-service (MySQL doit être démarré)
 5. notification-service (RabbitMQ doit être démarré) : il crée l'exchange et la file d'attente, il faut donc le démarrer avant reparation-service la première fois
 6. reparation-service
 
@@ -47,4 +56,5 @@ Les identifiants MySQL par défaut sont `root` sans mot de passe. Pour les chang
 - Swagger de piece-service : http://localhost:8082/swagger-ui.html
 - Swagger de reparation-service : http://localhost:8083/swagger-ui.html
 - Swagger de notification-service : http://localhost:8084/swagger-ui.html
+- Swagger de security-service : http://localhost:8085/swagger-ui.html
 - Interface de RabbitMQ : http://localhost:15672 (guest / guest)
