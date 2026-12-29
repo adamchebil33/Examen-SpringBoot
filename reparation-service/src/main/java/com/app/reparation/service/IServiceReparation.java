@@ -7,11 +7,11 @@ import org.springframework.data.domain.Page;
 import java.util.List;
 
 public interface IServiceReparation {
-    Reparation addReparation(Reparation reparation);
-    Page<Reparation> getAllReparations(int page, int size);
-    Reparation getReparationById(int id);
+    Reparation addReparation(Reparation reparation, String token);
+    Page<Reparation> getAllReparations(int page, int size, String token);
+    Reparation getReparationById(int id, String token);
     List<Reparation> getReparationsByAppareil(int appareilId);
-    LignePiece addPieceToReparation(int reparationId, int pieceId, int quantite);
+    LignePiece addPieceToReparation(int reparationId, int pieceId, int quantite, String token);
     List<LignePiece> getLignes(int reparationId);
-    Reparation terminerReparation(int reparationId, double mainOeuvre);
+    Reparation terminerReparation(int reparationId, double mainOeuvre, String token);
 }

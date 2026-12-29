@@ -10,7 +10,6 @@ import com.app.reparation.model.Appareil;
 import com.app.reparation.model.Piece;
 import com.app.reparation.repository.LignePieceRepository;
 import com.app.reparation.repository.ReparationRepository;
-import feign.FeignException;
 import lombok.AllArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.domain.Page;
@@ -25,8 +24,7 @@ import java.util.Optional;
 
 /**
  * Logique métier des réparations.
- * OpenFeign lance une FeignException quand l'autre microservice répond par une erreur (404, 409...)
- * ou quand il est arrêté.
+ * Le token reçu par le contrôleur est transmis aux microservices appelés avec OpenFeign.
  */
 @Service
 @AllArgsConstructor
@@ -40,13 +38,11 @@ public class ServiceReparation implements IServiceReparation {
 
     // retourne null si l'appareil n'existe pas dans appareil-service
     @Override
-    public Reparation addReparation(Reparation reparation) {
-        Appareil appareil;
-        try {
-            appareil = appareilRestClient.getAppareilById(reparation.getAppareilId());
-        } catch (FeignException.NotFound e) {
+    public Reparation addReparation(Reparation reparation, String token) {
+        // appel synchrone vers appareil-service
+        Appareil appareil = appareilRestClient.getAppareilById(token, reparation.getAppareilId());
+        if (appareil == null)
             return null;
-        }
 
         // une nouvelle réparation est toujours en cours, quelles que soient les valeurs reçues
         reparation.setId(0);
@@ -61,18 +57,18 @@ public class ServiceReparation implements IServiceReparation {
 
     // la pagination limite aussi le nombre d'appels vers appareil-service
     @Override
-    public Page<Reparation> getAllReparations(int page, int size) {
+    public Page<Reparation> getAllReparations(int page, int size, String token) {
         Page<Reparation> reparations = reparationRepository.findAll(PageRequest.of(page, size, Sort.by("id").ascending()));
-        reparations.forEach(this::chargerAppareil);
+        reparations.forEach(r -> chargerAppareil(r, token));
         return reparations;
     }
 
     @Override
-    public Reparation getReparationById(int id) {
+    public Reparation getReparationById(int id, String token) {
         Optional<Reparation> reparation = reparationRepository.findById(id);
         if (reparation.isEmpty())
             return null;
-        chargerAppareil(reparation.get());
+        chargerAppareil(reparation.get(), token);
         return reparation.get();
     }
 
@@ -87,18 +83,16 @@ public class ServiceReparation implements IServiceReparation {
      * la sortie (pièce inexistante, quantité invalide ou stock insuffisant).
      */
     @Override
-    public LignePiece addPieceToReparation(int reparationId, int pieceId, int quantite) {
+    public LignePiece addPieceToReparation(int reparationId, int pieceId, int quantite, String token) {
         // on vérifie la réparation en premier pour ne pas diminuer le stock inutilement
         Optional<Reparation> reparation = reparationRepository.findById(reparationId);
         if (reparation.isEmpty() || reparation.get().getEtat().equals("TERMINEE"))
             return null;
 
-        Piece piece;
-        try {
-            piece = pieceRestClient.retirerStock(pieceId, quantite);
-        } catch (FeignException.Conflict e) {
+        // appel synchrone vers piece-service
+        Piece piece = pieceRestClient.retirerStock(token, pieceId, quantite);
+        if (piece == null)
             return null;
-        }
 
         LignePiece ligne = new LignePiece();
         ligne.setPieceId(piece.getId());
@@ -122,13 +116,13 @@ public class ServiceReparation implements IServiceReparation {
      */
     @Override
     @Transactional
-    public Reparation terminerReparation(int reparationId, double mainOeuvre) {
+    public Reparation terminerReparation(int reparationId, double mainOeuvre, String token) {
         Optional<Reparation> reparation = reparationRepository.findById(reparationId);
         if (reparation.isEmpty() || reparation.get().getEtat().equals("TERMINEE") || mainOeuvre < 0)
             return null;
 
         // appel synchrone : le message doit contenir le client et l'appareil
-        Appareil appareil = appareilRestClient.getAppareilById(reparation.get().getAppareilId());
+        Appareil appareil = appareilRestClient.getAppareilById(token, reparation.get().getAppareilId());
 
         // coût total = main d'oeuvre + prix des pièces utilisées
         double total = mainOeuvre;
@@ -155,12 +149,8 @@ public class ServiceReparation implements IServiceReparation {
         return terminee;
     }
 
-    // en consultation, la réparation reste affichée même si appareil-service est indisponible
-    private void chargerAppareil(Reparation reparation) {
-        try {
-            reparation.setAppareil(appareilRestClient.getAppareilById(reparation.getAppareilId()));
-        } catch (FeignException e) {
-            reparation.setAppareil(null);
-        }
+    // récupère le détail de l'appareil depuis appareil-service
+    private void chargerAppareil(Reparation reparation, String token) {
+        reparation.setAppareil(appareilRestClient.getAppareilById(token, reparation.getAppareilId()));
     }
 }
