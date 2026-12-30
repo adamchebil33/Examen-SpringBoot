@@ -24,6 +24,10 @@ Mini-projet Spring Boot (5ème GL) : gestion d'un atelier de réparation d'appar
 
 Quand une réparation est terminée, `reparation-service` envoie un message à `notification-service` de façon asynchrone avec RabbitMQ. Le message reste dans la file d'attente si `notification-service` est arrêté.
 
+## Interface web
+
+L'interface (HTML, CSS et JavaScript, sans framework) se trouve dans `gateway-service/src/main/resources/static`. Elle est servie par la gateway, qui reste le seul point d'entrée : aucune installation supplémentaire n'est nécessaire.
+
 ## Sécurité
 
 `security-service` gère l'inscription (`/registration/appuser`) et la connexion (`/auth/login`), qui retourne un JWT signé avec HS512 et valable 60 minutes. Un nouvel inscrit reçoit le rôle USER.
@@ -53,6 +57,7 @@ Dans IntelliJ IDEA : ouvrir le dossier racine, chaque service est chargé comme 
 
 Les identifiants MySQL par défaut sont `root` sans mot de passe. Pour les changer, définir les variables d'environnement `DB_USERNAME` et `DB_PASSWORD`.
 
+- **Application : http://localhost:8888**
 - Interface d'Eureka : http://localhost:8761
 - Swagger de appareil-service : http://localhost:8081/swagger-ui.html
 - Swagger de piece-service : http://localhost:8082/swagger-ui.html

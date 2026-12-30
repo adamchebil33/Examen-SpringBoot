@@ -1,0 +1,184 @@
+/* Thème : tapis de découpe d'un atelier (vert quadrillé) et fiches de réparation en papier. */
+:root {
+    --tapis: #1d5647;
+    --tapis-fonce: #143f34;
+    --fond: #edf1ed;
+    --papier: #ffffff;
+    --encre: #1a2521;
+    --encre-douce: #55645e;
+    --trait: #cfd8d2;
+    --jaune: #f4c430;
+    --jaune-fonce: #dcab12;
+    --rouge: #a82a1c;
+    --quadrillage: linear-gradient(rgb(255 255 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .07) 1px, transparent 1px);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: var(--fond);
+    color: var(--encre);
+    font: 16px/1.5 Ubuntu, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+h1 { font-size: 1.75rem; line-height: 1.2; text-wrap: balance; }
+h2 { font-size: 1.2rem; line-height: 1.3; }
+h3 { font-size: 1rem; }
+a { color: var(--tapis); text-underline-offset: 3px; }
+small { font-size: .85rem; color: var(--encre-douce); }
+.discret { color: var(--encre-douce); }
+
+:focus-visible { outline: 3px solid var(--jaune-fonce); outline-offset: 2px; }
+
+/* ---------- barre du haut ---------- */
+.barre {
+    background: var(--quadrillage), var(--tapis);
+    background-size: 24px 24px;
+    color: #fff;
+    padding: 16px max(20px, calc((100% - 1160px) / 2)) 0;
+}
+.barre-haut { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; }
+.marque { color: #fff; font-size: 1.2rem; font-weight: 700; text-decoration: none; }
+.session { display: flex; align-items: center; gap: 16px; font-size: .95rem; }
+.barre nav { display: flex; gap: 4px; margin-top: 16px; overflow-x: auto; }
+.barre nav a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 8px 8px 0 0;
+    color: #fff; text-decoration: none; white-space: nowrap;
+}
+.barre nav a:hover { background: rgb(255 255 255 / .12); }
+.barre nav a[aria-current] { background: var(--fond); color: var(--encre); font-weight: 600; }
+.barre nav a:focus-visible { outline-offset: -3px; }
+.compteur { min-width: 22px; padding: 0 6px; border-radius: 11px; background: var(--jaune); color: var(--encre); font-size: .8rem; font-weight: 700; line-height: 22px; text-align: center; }
+
+main { max-width: 1200px; margin: 0 auto; padding: 32px 20px 64px; }
+.entete-page { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-bottom: 24px; }
+main h2 { margin: 32px 0 12px; }
+.retour { display: inline-block; margin-bottom: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- boutons et formulaires ---------- */
+.bouton {
+    min-height: 42px; padding: 8px 16px;
+    border: 1px solid #a9b8b0; border-radius: 6px;
+    background: var(--papier); color: var(--encre);
+    font: inherit; font-weight: 500; cursor: pointer;
+}
+.bouton:hover { border-color: var(--tapis); background: #f6f9f7; }
+.bouton:disabled { opacity: .5; cursor: not-allowed; }
+.bouton.principal { background: var(--jaune); border-color: var(--jaune-fonce); font-weight: 600; }
+.bouton.principal:hover { background: #f8d05a; }
+.barre .bouton.discret { min-height: 36px; padding: 4px 12px; background: transparent; border-color: rgb(255 255 255 / .5); color: #fff; }
+.barre .bouton.discret:hover { background: rgb(255 255 255 / .12); }
+.bouton.lien { min-height: 0; padding: 0 0 0 6px; border: 0; background: none; color: var(--tapis); text-decoration: underline; text-underline-offset: 3px; }
+
+form { display: grid; gap: 16px; }
+.champ { display: grid; gap: 4px; }
+.champ > span { font-weight: 500; }
+input, select {
+    width: 100%; min-height: 42px; padding: 8px 12px;
+    border: 1px solid #8fa098; border-radius: 6px;
+    background: var(--papier); color: var(--encre); font: inherit;
+}
+.erreur-formulaire { padding: 10px 12px; border-radius: 6px; background: #fbeae7; color: var(--rouge); }
+form .actions { justify-content: flex-end; margin-top: 4px; }
+
+.filtre { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 16px; }
+label.filtre { align-items: center; }
+.filtre select, .filtre input { width: 260px; max-width: 100%; }
+
+dialog { width: min(460px, calc(100% - 32px)); padding: 24px; border: 0; border-radius: 10px; color: var(--encre); box-shadow: 0 20px 60px rgb(10 30 24 / .35); }
+dialog::backdrop { background: rgb(15 40 33 / .55); }
+dialog h2 { margin-bottom: 16px; }
+
+/* ---------- tickets de réparation ---------- */
+.deux-colonnes { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 28px; align-items: start; }
+.tickets { display: grid; gap: 12px; }
+.ticket {
+    display: flex; align-items: stretch;
+    border: 1px solid var(--trait); border-radius: 8px;
+    background: var(--papier); color: inherit; text-decoration: none;
+}
+.ticket:hover { border-color: var(--tapis); }
+.ticket[aria-current] { border-color: var(--tapis); box-shadow: 0 0 0 2px var(--tapis); }
+/* souche détachable avec le numéro */
+.souche {
+    display: grid; align-content: center; justify-items: center; flex: 0 0 72px;
+    border-right: 2px dashed var(--trait);
+    font-size: 1.5rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.ticket-corps { display: grid; flex: 1; gap: 2px; min-width: 0; padding: 14px 16px; overflow-wrap: anywhere; }
+.ticket-fin { display: grid; align-content: space-between; justify-items: end; gap: 8px; padding: 14px 16px 14px 0; white-space: nowrap; }
+
+.etat { padding: 2px 10px; border-radius: 4px; font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.etat.en-cours { background: #fdefc0; color: #5c4500; }
+.etat.terminee { background: #d9ebe3; color: var(--tapis-fonce); }
+
+/* ---------- fiche détaillée ---------- */
+.fiche { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--trait); border-top: 6px solid var(--tapis); border-radius: 8px; background: var(--papier); }
+.fiche header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.fiche h2 { margin: 0; font-size: 1.35rem; }
+.fiche h3 { margin: 8px 0 6px; }
+.panne { font-size: 1.1rem; overflow-wrap: anywhere; }
+.infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 24px; }
+.infos dt { color: var(--encre-douce); font-size: .85rem; }
+.infos dd { overflow-wrap: anywhere; }
+.totaux { display: grid; gap: 4px; justify-content: end; }
+.totaux div { display: grid; grid-template-columns: auto 110px; gap: 24px; }
+.totaux dt { text-align: right; }
+.totaux dd { text-align: right; font-variant-numeric: tabular-nums; }
+.totaux div:nth-child(3) { padding-top: 6px; border-top: 2px solid var(--encre); font-size: 1.15rem; font-weight: 700; }
+.notification { padding: 12px 14px; border-radius: 6px; background: var(--fond); }
+
+/* ---------- tableaux et listes ---------- */
+.cadre-tableau { overflow-x: auto; border: 1px solid var(--trait); border-radius: 8px; background: var(--papier); }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: top; }
+th { color: var(--encre-douce); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+td { border-top: 1px solid var(--trait); }
+.nombre { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fiche th, .fiche td { padding: 8px 12px; }
+.stock-faible { color: var(--rouge); font-weight: 600; }
+
+.pagination { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 16px; }
+.vide { display: grid; justify-items: center; gap: 12px; padding: 40px 20px; border: 2px dashed #b4c2ba; border-radius: 8px; color: var(--encre-douce); text-align: center; }
+
+.notifications { display: grid; gap: 10px; list-style: none; }
+.notifications li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; padding: 14px 16px; border: 1px solid var(--trait); border-radius: 8px; background: var(--papier); }
+.notifications li > div { flex: 1 1 320px; overflow-wrap: anywhere; }
+.notifications li:not(.lue) p { font-weight: 600; }
+.notifications li.lue { background: transparent; }
+
+.blocs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+.bloc { padding: 24px; border: 1px solid var(--trait); border-radius: 8px; background: var(--papier); }
+.bloc h2 { margin: 0 0 16px; }
+
+/* ---------- connexion ---------- */
+.connexion { display: grid; place-items: center; max-width: none; min-height: 100vh; background: var(--quadrillage), var(--tapis); background-size: 24px 24px; }
+.talon { width: min(420px, 100%); border-radius: 10px; background: var(--papier); box-shadow: 0 24px 60px rgb(0 0 0 / .3); }
+.talon-titre { padding: 18px 28px; border-bottom: 2px dashed var(--trait); font-weight: 700; color: var(--tapis); }
+.talon-contenu { padding: 24px 28px 28px; }
+.talon h1 { margin-bottom: 20px; font-size: 1.5rem; }
+.talon form .bouton.principal { width: 100%; }
+.autre-choix { margin-top: 20px; }
+
+/* ---------- messages (en haut, pour ne pas cacher la fiche) ---------- */
+#messages { position: fixed; top: 12px; left: 50%; z-index: 10; width: max-content; max-width: min(520px, calc(100% - 32px)); transform: translateX(-50%); }
+.message { padding: 10px 18px; border-radius: 8px; background: var(--papier); color: var(--encre); font-weight: 500; box-shadow: 0 6px 24px rgb(0 0 0 / .35); }
+.message.erreur { background: var(--rouge); color: #fff; }
+
+@media (max-width: 900px) {
+    .deux-colonnes { grid-template-columns: minmax(0, 1fr); }
+    /* sur un petit écran, la réparation choisie passe avant la liste */
+    .deux-colonnes .fiche { order: -1; }
+}
+@media (max-width: 520px) {
+    main { padding: 24px 14px 64px; }
+    .souche { flex-basis: 56px; }
+    .barre nav a { padding: 10px 12px; }
+    .fiche, .bloc { padding: 18px 16px; }
+    th, td, .fiche th, .fiche td { padding: 10px 8px; }
+}

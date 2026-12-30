@@ -11,3 +11,6 @@ out/
 
 # Journaux
 *.log
+
+# Notes de travail locales
+/CLAUDE.md
