@@ -139,6 +139,7 @@ public class ServiceReparation implements IServiceReparation {
         ReparationEvent event = new ReparationEvent(terminee.getId(),
                 appareil.getClientId(),
                 appareil.getNomClient(),
+                appareil.getEmailClient(),
                 appareil.getMarque() + " " + appareil.getModele(),
                 terminee.getCoutTotal(),
                 terminee.getDateFin());
@@ -147,6 +148,28 @@ public class ServiceReparation implements IServiceReparation {
                 RabbitConfig.ROUTING_KEY_REPARATION_TERMINEE,
                 event);
         return terminee;
+    }
+
+    // réparations du client connecté : un seul appel vers appareil-service pour tous ses appareils
+    @Override
+    public List<Reparation> getMesReparations(String token) {
+        List<Appareil> appareils = appareilRestClient.getMesAppareils(token);
+        List<Integer> ids = appareils.stream().map(Appareil::getId).toList();
+        List<Reparation> reparations = reparationRepository.findAllByAppareilIdInOrderByIdDesc(ids);
+        for (Reparation reparation : reparations)
+            for (Appareil appareil : appareils)
+                if (appareil.getId() == reparation.getAppareilId())
+                    reparation.setAppareil(appareil);
+        return reparations;
+    }
+
+    // retourne null si la réparation n'existe pas ou n'appartient pas au client connecté
+    @Override
+    public List<LignePiece> getMesLignes(int reparationId, String token) {
+        for (Reparation reparation : getMesReparations(token))
+            if (reparation.getId() == reparationId)
+                return lignePieceRepository.findAllByReparationId(reparationId);
+        return null;
     }
 
     // récupère le détail de l'appareil depuis appareil-service

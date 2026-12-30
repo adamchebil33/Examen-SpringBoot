@@ -21,9 +21,9 @@ export async function afficherAppareils(id, rafraichir) {
         accessoires.map(a => el('option', { value: a.nom, selected: a.nom === accessoireChoisi }, 'Déposés avec : ' + a.nom)));
 
     return el('div', {},
-        entete('Appareils', api.estAdmin() ? [
+        entete('Appareils', [
             bouton('Nouvel accessoire', () => nouvelAccessoire(rafraichir)),
-            bouton('Nouvel appareil', () => nouvelAppareil(rafraichir), 'principal')] : null),
+            bouton('Nouvel appareil', () => nouvelAppareil(rafraichir), 'principal')]),
         el('label', { class: 'filtre' }, el('span', {}, 'Afficher'), filtre),
         page.content.length === 0 ? vide('Aucun appareil à afficher.') : tableau([
             ['Appareil', a => el('a', { href: '#/appareils/' + a.id }, `${a.marque} ${a.modele}`)],
@@ -42,9 +42,9 @@ async function detail(id, rafraichir) {
 
     return el('div', {},
         el('a', { class: 'retour', href: '#/appareils' }, 'Tous les appareils'),
-        entete(`${appareil.marque} ${appareil.modele}`, api.estAdmin() ? [
+        entete(`${appareil.marque} ${appareil.modele}`, [
             bouton('Ajouter un accessoire', () => ajouterAccessoire(id, rafraichir)),
-            bouton('Nouvelle réparation', () => nouvelleReparation(id), 'principal')] : null),
+            bouton('Nouvelle réparation', () => nouvelleReparation(id), 'principal')]),
         infos([
             ['Type', appareil.type],
             ['N° de série', appareil.numeroSerie],

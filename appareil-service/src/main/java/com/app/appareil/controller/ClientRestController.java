@@ -22,6 +22,7 @@ public class ClientRestController {
     private final IServiceClient iServiceClient;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<Client> all() {
         return iServiceClient.getAllClients();
     }
@@ -43,6 +44,7 @@ public class ClientRestController {
     }
 
     @GetMapping("{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Client trouvé",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Client.class))),
@@ -58,6 +60,7 @@ public class ClientRestController {
     }
 
     @GetMapping("find")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Client trouvé",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Client.class))),

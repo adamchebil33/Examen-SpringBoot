@@ -17,4 +17,5 @@ public class Appareil {
     private String numeroSerie;
     private int clientId;
     private String nomClient;
+    private String emailClient;
 }

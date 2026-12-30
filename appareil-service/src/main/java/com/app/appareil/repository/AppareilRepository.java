@@ -24,6 +24,10 @@ public interface AppareilRepository extends JpaRepository<Appareil, Integer> {
     @Query("select a from Appareil a join fetch a.client left join fetch a.accessoires where a.client.id = :clientId")
     List<Appareil> findAllByClient(int clientId);
 
+    // appareils du client connecté (par son email)
+    @EntityGraph(attributePaths = {"client"})
+    List<Appareil> findAllByClientEmail(String email);
+
     // appareils déposés avec un accessoire donné (par son nom)
     @EntityGraph(attributePaths = {"client"})
     List<Appareil> findAllByAccessoiresNom(String nom);

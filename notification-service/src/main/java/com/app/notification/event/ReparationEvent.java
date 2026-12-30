@@ -15,6 +15,7 @@ public class ReparationEvent {
     private int reparationId;
     private int clientId;
     private String nomClient;
+    private String emailClient;
     private String appareil; // marque et modèle
     private double coutTotal;
     private LocalDateTime dateFin;

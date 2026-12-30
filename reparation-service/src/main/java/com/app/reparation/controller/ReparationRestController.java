@@ -30,6 +30,7 @@ public class ReparationRestController {
 
     // liste paginée : la première page porte le numéro 0
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public Page<Reparation> all(@RequestParam(defaultValue = "0") int page,
                                 @RequestParam(defaultValue = "5") int size,
                                 @RequestHeader(name = "Authorization", required = false) String token) {
@@ -54,6 +55,7 @@ public class ReparationRestController {
     }
 
     @GetMapping("{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Réparation trouvée",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Reparation.class))),
@@ -68,8 +70,31 @@ public class ReparationRestController {
             return new ResponseEntity<>("Réparation introuvable", HttpStatus.NOT_FOUND);
     }
 
+    // réparations du client connecté
+    @GetMapping("mesreparations")
+    public List<Reparation> getMesReparations(@RequestHeader(name = "Authorization", required = false) String token) {
+        return iServiceReparation.getMesReparations(token);
+    }
+
+    @GetMapping("mesreparations/{id}/lignes")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pièces utilisées",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = LignePiece.class))),
+            @ApiResponse(responseCode = "404", description = "Réparation introuvable",
+                    content = @Content(mediaType = "text/plain", schema = @Schema(type = "string")))
+    })
+    public ResponseEntity<?> getMesLignes(@PathVariable int id,
+                                          @RequestHeader(name = "Authorization", required = false) String token) {
+        List<LignePiece> lignes = iServiceReparation.getMesLignes(id, token);
+        if (lignes != null)
+            return new ResponseEntity<>(lignes, HttpStatus.OK);
+        else
+            return new ResponseEntity<>("Réparation introuvable", HttpStatus.NOT_FOUND);
+    }
+
     // historique des réparations d'un appareil
     @GetMapping("appareil/{appareilId}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<Reparation> getByAppareil(@PathVariable int appareilId) {
         return iServiceReparation.getReparationsByAppareil(appareilId);
     }
@@ -94,6 +119,7 @@ public class ReparationRestController {
     }
 
     @GetMapping("{id}/lignes")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<LignePiece> getLignes(@PathVariable int id) {
         return iServiceReparation.getLignes(id);
     }

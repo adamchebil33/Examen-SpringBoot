@@ -74,6 +74,11 @@ public class ServiceAppareil implements IServiceAppareil {
         return appareilMapper.toDTOList(appareilRepository.findAllByClient(clientId));
     }
 
+    @Override
+    public List<AppareilDTO> getAppareilsByEmailClient(String email) {
+        return appareilMapper.toDTOList(appareilRepository.findAllByClientEmail(email));
+    }
+
     // retourne null si l'accessoire n'existe pas dans la BD
     @Override
     public List<AppareilDTO> getAppareilsByAccessoire(String nom) {

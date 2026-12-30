@@ -20,6 +20,7 @@ public class Notification {
     private int id;
     private int reparationId; // id de la réparation dans reparation-service
     private int clientId; // id du client dans appareil-service
+    private String emailClient; // permet au client connecté de retrouver ses notifications
     @Column(nullable = false)
     private String message;
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm", shape = JsonFormat.Shape.STRING)

@@ -23,6 +23,7 @@ public class PieceRestController {
     private final IServicePiece iServicePiece;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<Piece> all() {
         return iServicePiece.getAllPieces();
     }
@@ -44,6 +45,7 @@ public class PieceRestController {
     }
 
     @GetMapping("{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Pièce trouvée",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = Piece.class))),
@@ -77,6 +79,7 @@ public class PieceRestController {
     }
 
     @GetMapping("{id}/mouvements")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<MouvementStock> getMouvements(@PathVariable int id) {
         return iServicePiece.getMouvements(id);
     }

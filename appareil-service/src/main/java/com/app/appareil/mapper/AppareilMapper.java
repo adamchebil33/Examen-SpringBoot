@@ -32,6 +32,7 @@ public class AppareilMapper {
         dto.setNumeroSerie(appareil.getNumeroSerie());
         dto.setClientId(appareil.getClient().getId());
         dto.setNomClient(appareil.getClient().getNom() + " " + appareil.getClient().getPrenom());
+        dto.setEmailClient(appareil.getClient().getEmail());
         // on ne garde que le nom de chaque accessoire
         dto.setAccessoires(appareil.getAccessoires().stream().map(Accessoire::getNom).toList());
         return dto;

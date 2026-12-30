@@ -11,5 +11,6 @@ public interface IServiceAppareil {
     AppareilDTO getAppareilById(int id);
     AppareilDTO addAccessoireToAppareil(int appareilId, int accessoireId);
     List<AppareilDTO> getAppareilsByClient(int clientId);
+    List<AppareilDTO> getAppareilsByEmailClient(String email);
     List<AppareilDTO> getAppareilsByAccessoire(String nom);
 }

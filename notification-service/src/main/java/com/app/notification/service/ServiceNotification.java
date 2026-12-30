@@ -22,6 +22,7 @@ public class ServiceNotification implements IServiceNotification {
         Notification notification = new Notification();
         notification.setReparationId(event.getReparationId());
         notification.setClientId(event.getClientId());
+        notification.setEmailClient(event.getEmailClient());
         notification.setMessage("Bonjour " + event.getNomClient()
                 + ", la réparation de votre appareil " + event.getAppareil()
                 + " est terminée. Montant à payer : " + event.getCoutTotal() + " DT.");
@@ -40,6 +41,11 @@ public class ServiceNotification implements IServiceNotification {
         return notificationRepository.findAllByClientIdOrderByIdDesc(clientId);
     }
 
+    @Override
+    public List<Notification> getNotificationsByEmailClient(String email) {
+        return notificationRepository.findAllByEmailClientOrderByIdDesc(email);
+    }
+
     // retourne null si la notification n'existe pas
     @Override
     public Notification marquerLue(int id) {
@@ -48,5 +54,14 @@ public class ServiceNotification implements IServiceNotification {
             return null;
         notification.get().setLue(true);
         return notificationRepository.save(notification.get());
+    }
+
+    // retourne null si la notification n'existe pas ou n'appartient pas au client connecté
+    @Override
+    public Notification marquerMaNotificationLue(int id, String email) {
+        for (Notification notification : getNotificationsByEmailClient(email))
+            if (notification.getId() == id)
+                return marquerLue(id);
+        return null;
     }
 }

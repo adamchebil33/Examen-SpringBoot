@@ -11,7 +11,7 @@ export async function afficherUtilisateurs() {
                     libelle: 'Donner le rôle',
                     champs: [
                         { nom: 'username', libelle: "Nom d'utilisateur" },
-                        { nom: 'role', libelle: 'Rôle', value: 'ADMIN', aide: 'ADMIN peut ajouter et modifier, USER peut seulement consulter. Pris en compte à la prochaine connexion.' }
+                        { nom: 'role', libelle: 'Rôle', value: 'ADMIN', aide: 'ADMIN peut ajouter et modifier, USER voit seulement ses propres réparations. Pris en compte à la prochaine connexion.' }
                     ],
                     valider: async ({ username, role }) => message(await api.donnerRole(username, role))
                 })),

@@ -20,5 +20,6 @@ public class AppareilDTO {
     private String numeroSerie;
     private int clientId;
     private String nomClient;
+    private String emailClient;
     private List<String> accessoires;
 }

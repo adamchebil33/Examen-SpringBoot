@@ -9,5 +9,7 @@ public interface IServiceNotification {
     Notification addNotification(ReparationEvent event);
     List<Notification> getAllNotifications();
     List<Notification> getNotificationsByClient(int clientId);
+    List<Notification> getNotificationsByEmailClient(String email);
     Notification marquerLue(int id);
+    Notification marquerMaNotificationLue(int id, String email);
 }

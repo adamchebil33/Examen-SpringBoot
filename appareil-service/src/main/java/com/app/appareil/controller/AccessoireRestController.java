@@ -18,6 +18,7 @@ public class AccessoireRestController {
     private final IServiceAccessoire iServiceAccessoire;
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<Accessoire> all() {
         return iServiceAccessoire.getAllAccessoires();
     }
@@ -33,6 +34,7 @@ public class AccessoireRestController {
     }
 
     @GetMapping("find")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public ResponseEntity<?> getByNom(@RequestParam String nom) {
         Accessoire a = iServiceAccessoire.getAccessoireByNom(nom);
         if (a != null)

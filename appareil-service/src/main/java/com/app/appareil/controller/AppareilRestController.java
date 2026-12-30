@@ -11,6 +11,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,6 +26,7 @@ public class AppareilRestController {
 
     // liste paginée : la première page porte le numéro 0
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public Page<AppareilDTO> all(@RequestParam(defaultValue = "0") int page,
                                  @RequestParam(defaultValue = "5") int size) {
         return iServiceAppareil.getAllAppareils(page, size);
@@ -47,6 +50,7 @@ public class AppareilRestController {
 
     // cette action est aussi appelée par reparation-service (réponse vide si l'appareil n'existe pas)
     @GetMapping("{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public AppareilDTO getById(@PathVariable int id) {
         return iServiceAppareil.getAppareilById(id);
     }
@@ -61,12 +65,22 @@ public class AppareilRestController {
             return new ResponseEntity<>("Appareil ou accessoire inexistant, ou accessoire déjà associé", HttpStatus.CONFLICT);
     }
 
+    // appareils du client connecté : l'email est lu dans le JWT, il ne peut donc pas être choisi par l'utilisateur.
+    // cette action est aussi appelée par reparation-service
+    @GetMapping("mesappareils")
+    public List<AppareilDTO> getMesAppareils(Authentication authentication) {
+        String email = ((Jwt) authentication.getPrincipal()).getClaimAsString("email");
+        return iServiceAppareil.getAppareilsByEmailClient(email);
+    }
+
     @GetMapping("client/{clientId}")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public List<AppareilDTO> getByClient(@PathVariable int clientId) {
         return iServiceAppareil.getAppareilsByClient(clientId);
     }
 
     @GetMapping("accessoire")
+    @PreAuthorize("hasAuthority('SCOPE_ROLE_ADMIN')")
     public ResponseEntity<?> getByAccessoire(@RequestParam String nom) {
         List<AppareilDTO> appareils = iServiceAppareil.getAppareilsByAccessoire(nom);
         if (appareils != null)

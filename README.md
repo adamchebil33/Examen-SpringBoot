@@ -32,11 +32,11 @@ L'interface (HTML, CSS et JavaScript, sans framework) se trouve dans `gateway-se
 
 `security-service` gère l'inscription (`/registration/appuser`) et la connexion (`/auth/login`), qui retourne un JWT signé avec HS512 et valable 60 minutes. Un nouvel inscrit reçoit le rôle USER.
 
-Les autres services vérifient ce JWT, à envoyer dans l'en-tête `Authorization: Bearer <token>` : un utilisateur connecté peut consulter, seul ADMIN peut ajouter ou modifier. `reparation-service` transmet le JWT reçu à `appareil-service` et `piece-service`.
+Les autres services vérifient ce JWT, à envoyer dans l'en-tête `Authorization: Bearer <token>` : ADMIN (l'atelier) gère toutes les données, USER (un client) voit seulement ses propres appareils, réparations et notifications. Le client est reconnu par l'email de son compte, placé dans le JWT : il doit être le même que celui enregistré par l'atelier. `reparation-service` transmet le JWT reçu à `appareil-service` et `piece-service`.
 
 La clé secrète n'est pas dans le code : elle est fournie à config-service par la variable d'environnement `JWT_SECRET` (64 caractères), puis config-service la transmet aux autres services. Pour en générer une : `openssl rand -hex 32`.
 
-Comptes de démonstration (données fictives, à utiliser seulement en local) : `admin` / `admin123` (rôles ADMIN et USER) et `user` / `user123` (rôle USER).
+Comptes de démonstration (données fictives, à utiliser seulement en local) : `admin` / `admin123` (rôles ADMIN et USER) et `user` / `user123` (rôle USER, compte du client Ali Ben Salah).
 
 ## Démarrage
 

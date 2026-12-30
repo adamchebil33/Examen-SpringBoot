@@ -29,13 +29,13 @@ export function afficherConnexion(reussite) {
                 libelle: 'Créer le compte',
                 champs: [
                     { nom: 'username', libelle: "Nom d'utilisateur", autocomplete: 'username', autofocus: true },
-                    { nom: 'email', libelle: 'Email', type: 'email', autocomplete: 'email' },
+                    { nom: 'email', libelle: 'Email', type: 'email', autocomplete: 'email', aide: "L'email donné à l'atelier, pour retrouver vos appareils." },
                     { nom: 'password', libelle: 'Mot de passe', type: 'password', autocomplete: 'new-password' }
                 ],
                 async valider(valeurs) {
                     await api.inscrire(valeurs);
                     await api.connecter(valeurs.username, valeurs.password);
-                    message('Compte créé. Vous pouvez consulter les données ; un administrateur peut vous donner plus de droits.');
+                    message('Compte créé. Vous pouvez suivre vos réparations.');
                     reussite();
                 }
             }),

@@ -14,4 +14,6 @@ public interface IServiceReparation {
     LignePiece addPieceToReparation(int reparationId, int pieceId, int quantite, String token);
     List<LignePiece> getLignes(int reparationId);
     Reparation terminerReparation(int reparationId, double mainOeuvre, String token);
+    List<Reparation> getMesReparations(String token);
+    List<LignePiece> getMesLignes(int reparationId, String token);
 }

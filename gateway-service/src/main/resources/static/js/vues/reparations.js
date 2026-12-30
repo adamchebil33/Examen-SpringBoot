@@ -9,23 +9,24 @@ export async function afficherReparations(id, rafraichir) {
     const allerPage = numero => { pageCourante = numero; rafraichir(); };
 
     return el('div', {},
-        entete('Réparations', api.estAdmin() ? bouton('Nouvelle réparation', () => nouvelleReparation(), 'principal') : null),
+        entete('Réparations', bouton('Nouvelle réparation', () => nouvelleReparation(), 'principal')),
         el('div', { class: id ? 'deux-colonnes' : '' },
             el('section', { 'aria-label': 'Liste des réparations' },
-                page.content.length === 0 ? vide('Aucune réparation pour le moment.') : el('div', { class: 'tickets' }, page.content.map(r => ticket(r, id))),
+                page.content.length === 0 ? vide('Aucune réparation pour le moment.') : el('div', { class: 'tickets' }, page.content.map(r => ticket(r, id, r.appareil?.nomClient ?? ''))),
                 pagination(page, allerPage)),
             fiche));
 }
 
 const nomAppareil = appareil => appareil ? `${appareil.marque} ${appareil.modele}` : 'Appareil inconnu';
 
-function ticket(reparation, idActif) {
+/** sousTitre : nom du client pour l'administrateur, date de dépôt pour le client. */
+export function ticket(reparation, idActif, sousTitre) {
     return el('a', { class: 'ticket', href: '#/reparations/' + reparation.id, 'aria-current': reparation.id === idActif ? 'true' : null },
         el('span', { class: 'souche' }, el('small', {}, 'N°'), reparation.id),
         el('span', { class: 'ticket-corps' },
             el('strong', {}, nomAppareil(reparation.appareil)),
             el('span', {}, reparation.description),
-            el('small', {}, reparation.appareil?.nomClient ?? '')),
+            el('small', {}, sousTitre)),
         el('span', { class: 'ticket-fin' }, etat(reparation.etat),
             reparation.etat === 'TERMINEE' ? el('strong', {}, montant(reparation.coutTotal)) : null));
 }
@@ -60,19 +61,34 @@ export async function nouvelleReparation(appareilId) {
 async function detail(id, rafraichir) {
     const [reparation, lignes] = await Promise.all([api.reparations.parId(id), api.reparations.lignes(id)]);
     const terminee = reparation.etat === 'TERMINEE';
-    const totalPieces = lignes.reduce((total, l) => total + l.prixUnitaire * l.quantite, 0);
 
-    const totaux = [['Pièces', montant(totalPieces)]];
+    return ficheReparation(reparation, lignes, {
+        appareil: el('a', { href: '#/appareils/' + reparation.appareilId }, nomAppareil(reparation.appareil)),
+        client: reparation.appareil?.nomClient ?? '',
+        suite: terminee ? await zoneNotification(reparation) : el('div', { class: 'actions' },
+            bouton('Ajouter une pièce', () => ajouterPiece(id, rafraichir)),
+            bouton('Terminer la réparation', () => terminer(id, totalPieces(lignes), rafraichir), 'principal'))
+    });
+}
+
+const totalPieces = lignes => lignes.reduce((total, l) => total + l.prixUnitaire * l.quantite, 0);
+
+/** Fiche utilisée aussi par l'espace client, sans le nom du client ni les actions. */
+export function ficheReparation(reparation, lignes, { appareil, client, suite } = {}) {
+    const id = reparation.id;
+    const terminee = reparation.etat === 'TERMINEE';
+
+    const totaux = [['Pièces', montant(totalPieces(lignes))]];
     if (terminee)
-        totaux.push(["Main d'œuvre", montant(reparation.coutTotal - totalPieces)], ['Total', montant(reparation.coutTotal)]);
+        totaux.push(["Main d'œuvre", montant(reparation.coutTotal - totalPieces(lignes))], ['Total', montant(reparation.coutTotal)]);
 
     return el('article', { class: 'fiche', 'aria-label': `Réparation n° ${id}` },
         el('header', {}, el('h2', {}, `Réparation n° ${id}`), etat(reparation.etat)),
         el('p', { class: 'panne' }, reparation.description),
         infos([
-            ['Appareil', el('a', { href: '#/appareils/' + reparation.appareilId }, nomAppareil(reparation.appareil))],
+            ['Appareil', appareil ?? nomAppareil(reparation.appareil)],
             ['N° de série', reparation.appareil?.numeroSerie ?? ''],
-            ['Client', reparation.appareil?.nomClient ?? ''],
+            ...(client ? [['Client', client]] : []),
             ['Déposé le', date(reparation.dateDepot)],
             ...(terminee ? [['Terminée le', date(reparation.dateFin)]] : [])
         ]),
@@ -84,10 +100,7 @@ async function detail(id, rafraichir) {
             ['Sous-total', l => montant(l.prixUnitaire * l.quantite), 'nombre']
         ], lignes),
         el('dl', { class: 'totaux' }, totaux.map(([nom, valeur]) => el('div', {}, el('dt', {}, nom), el('dd', {}, valeur)))),
-        !terminee && api.estAdmin() ? el('div', { class: 'actions' },
-            bouton('Ajouter une pièce', () => ajouterPiece(id, rafraichir)),
-            bouton('Terminer la réparation', () => terminer(id, totalPieces, rafraichir), 'principal')) : null,
-        terminee ? await zoneNotification(reparation) : null);
+        suite);
 }
 
 async function ajouterPiece(id, rafraichir) {

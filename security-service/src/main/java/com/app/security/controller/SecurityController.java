@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.stream.Collectors;
+import com.app.security.service.IServiceAuthentication;
 
 /**
  * Connexion : vérifie le username et le mot de passe puis génère le JWT.
@@ -33,6 +34,7 @@ public class SecurityController {
 
     private final AuthenticationManager authenticationManager;
     private final JwtEncoder jwtEncoder;
+    private final IServiceAuthentication iServiceAuthentication;
 
     // affiche l'utilisateur connecté et ses autorités (SCOPE_ROLE_ADMIN, SCOPE_ROLE_USER)
     @GetMapping("profile")
@@ -61,12 +63,15 @@ public class SecurityController {
         String scope = authentication.getAuthorities().stream()
                 .map(a -> a.getAuthority())
                 .collect(Collectors.joining(" "));
+        // l'email permet aux autres microservices de trouver les données du client connecté
+        String email = iServiceAuthentication.loadAppUserByUsername(authentication.getName()).getEmail();
         Instant instant = Instant.now();
         JwtClaimsSet jwtClaimsSet = JwtClaimsSet.builder()
                 .issuedAt(instant)
                 .expiresAt(instant.plus(60, ChronoUnit.MINUTES))
                 .subject(authentication.getName())
                 .claim("scope", scope)
+                .claim("email", email)
                 .build();
 
         // signature du JWT avec l'algorithme HS512

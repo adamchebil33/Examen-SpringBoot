@@ -12,7 +12,7 @@ export async function afficherPieces(id, rafraichir) {
 
     const pieces = await api.pieces.liste();
     return el('div', {},
-        entete('Pièces de rechange', api.estAdmin() ? bouton('Nouvelle pièce', () => nouvellePiece(rafraichir), 'principal') : null),
+        entete('Pièces de rechange', bouton('Nouvelle pièce', () => nouvellePiece(rafraichir), 'principal')),
         pieces.length === 0 ? vide('Aucune pièce pour le moment.') : tableau([
             ['Pièce', p => el('a', { href: '#/pieces/' + p.id }, p.nom)],
             ['Référence', p => p.reference],
@@ -25,7 +25,7 @@ async function detail(id, rafraichir) {
     const [piece, mouvements] = await Promise.all([api.pieces.parId(id), api.pieces.mouvements(id)]);
     return el('div', {},
         el('a', { class: 'retour', href: '#/pieces' }, 'Toutes les pièces'),
-        entete(piece.nom, api.estAdmin() ? bouton('Ajouter du stock', () => ajouterStock(piece, rafraichir), 'principal') : null),
+        entete(piece.nom, bouton('Ajouter du stock', () => ajouterStock(piece, rafraichir), 'principal')),
         infos([['Référence', piece.reference], ['Prix', montant(piece.prix)], ['En stock', stock(piece)]]),
         el('h2', {}, 'Mouvements de stock'),
         mouvements.length === 0 ? vide('Aucun mouvement de stock.') : tableau([

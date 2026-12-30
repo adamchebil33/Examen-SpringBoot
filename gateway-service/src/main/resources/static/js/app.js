@@ -8,8 +8,10 @@ import { afficherClients } from './vues/clients.js';
 import { afficherPieces } from './vues/pieces.js';
 import { afficherNotifications } from './vues/notifications.js';
 import { afficherUtilisateurs } from './vues/utilisateurs.js';
+import { afficherMesAppareils, afficherMesNotifications, afficherMesReparations } from './vues/espaceClient.js';
 
-const PAGES = {
+// chaque rôle a ses pages ; la vraie protection est faite dans les microservices (@PreAuthorize et email du JWT)
+const PAGES_ADMIN = {
     reparations: ['Réparations', afficherReparations],
     appareils: ['Appareils', afficherAppareils],
     clients: ['Clients', afficherClients],
@@ -18,12 +20,18 @@ const PAGES = {
     utilisateurs: ['Utilisateurs', afficherUtilisateurs]
 };
 
+const PAGES_CLIENT = {
+    reparations: ['Mes réparations', afficherMesReparations],
+    appareils: ['Mes appareils', afficherMesAppareils],
+    notifications: ['Mes notifications', afficherMesNotifications]
+};
+
 const application = document.getElementById('application');
 let numeroAffichage = 0;
 
-function lireAdresse() {
+function lireAdresse(pages) {
     const [page, id] = location.hash.replace('#/', '').split('/');
-    return { page: PAGES[page] ? page : 'reparations', id: id ? Number(id) : null };
+    return { page: pages[page] ? page : 'reparations', id: id ? Number(id) : null };
 }
 
 async function afficher() {
@@ -35,10 +43,11 @@ async function afficher() {
         return;
     }
 
-    const { page, id } = lireAdresse();
+    const pages = utilisateur.admin ? PAGES_ADMIN : PAGES_CLIENT;
+    const { page, id } = lireAdresse(pages);
     let contenu;
     try {
-        contenu = await PAGES[page][1](id, afficher);
+        contenu = await pages[page][1](id, afficher);
     } catch (e) {
         if (e.statut === 401) return; // déjà traité par session-expiree
         contenu = vide(e.message, bouton('Réessayer', afficher));
@@ -47,31 +56,30 @@ async function afficher() {
     if (numero !== numeroAffichage) return;
 
     const compteur = el('span', { class: 'compteur', hidden: true });
-    application.replaceChildren(barre(utilisateur, page, compteur), el('main', {}, contenu));
+    application.replaceChildren(barre(utilisateur, pages, page, compteur), el('main', {}, contenu));
     // sur un petit écran, le menu défile : l'onglet actif doit rester visible
     application.querySelector('[aria-current=page]').scrollIntoView({ block: 'nearest', inline: 'center' });
-    document.title = PAGES[page][0] + ' | Atelier de réparation';
-    compterNonLues(compteur);
+    document.title = pages[page][0] + ' | Atelier de réparation';
+    compterNonLues(compteur, utilisateur.admin);
 }
 
-function barre(utilisateur, pageActive, compteur) {
-    const liens = Object.entries(PAGES)
-        .filter(([page]) => page !== 'utilisateurs' || utilisateur.admin)
+function barre(utilisateur, pages, pageActive, compteur) {
+    const liens = Object.entries(pages)
         .map(([page, [titre]]) => el('a', { href: '#/' + page, 'aria-current': page === pageActive ? 'page' : null },
             titre, page === 'notifications' ? compteur : null));
     return el('header', { class: 'barre' },
         el('div', { class: 'barre-haut' },
             el('a', { class: 'marque', href: '#/reparations' }, 'Atelier de réparation'),
             el('div', { class: 'session' },
-                el('span', {}, el('strong', {}, utilisateur.nom), utilisateur.admin ? ' · administrateur' : ' · lecture seule'),
+                el('span', {}, el('strong', {}, utilisateur.nom), utilisateur.admin ? ' · administrateur' : ' · client'),
                 bouton('Se déconnecter', () => { api.deconnecter(); afficher(); }, 'discret'))),
         el('nav', { 'aria-label': 'Navigation principale' }, liens));
 }
 
 // nombre de notifications non lues, affiché dans le menu
-async function compterNonLues(compteur) {
+async function compterNonLues(compteur, admin) {
     try {
-        const nombre = (await api.notifications.liste()).filter(n => !n.lue).length;
+        const nombre = (admin ? await api.notifications.liste() : await api.espaceClient.notifications()).filter(n => !n.lue).length;
         compteur.textContent = nombre;
         compteur.hidden = nombre === 0;
     } catch {

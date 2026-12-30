@@ -7,7 +7,7 @@ export async function afficherClients(id, rafraichir) {
 
     const clients = await api.clients.liste();
     return el('div', {},
-        entete('Clients', api.estAdmin() ? bouton('Nouveau client', () => nouveauClient(rafraichir), 'principal') : null),
+        entete('Clients', bouton('Nouveau client', () => nouveauClient(rafraichir), 'principal')),
         recherche(),
         clients.length === 0 ? vide('Aucun client pour le moment.') : tableau([
             ['Client', c => el('a', { href: '#/clients/' + c.id }, `${c.nom} ${c.prenom}`)],
@@ -36,7 +36,7 @@ async function detail(id, rafraichir) {
     const [client, appareils] = await Promise.all([api.clients.parId(id), api.appareils.parClient(id)]);
     return el('div', {},
         el('a', { class: 'retour', href: '#/clients' }, 'Tous les clients'),
-        entete(`${client.nom} ${client.prenom}`, api.estAdmin() ? bouton('Nouvel appareil', () => nouvelAppareil(rafraichir, client), 'principal') : null),
+        entete(`${client.nom} ${client.prenom}`, bouton('Nouvel appareil', () => nouvelAppareil(rafraichir, client), 'principal')),
         infos([['Téléphone', client.tel], ['Email', client.email]]),
         el('h2', {}, 'Appareils déposés'),
         appareils.length === 0 ? vide("Ce client n'a pas encore déposé d'appareil.") : tableau([

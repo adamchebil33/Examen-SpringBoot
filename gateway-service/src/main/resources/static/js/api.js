@@ -25,11 +25,8 @@ export function utilisateur() {
     if (!token) return null;
     const contenu = lireContenu(token);
     if (contenu.exp * 1000 < Date.now()) return null;
-    return { nom: contenu.sub, admin: contenu.scope.split(' ').includes('ROLE_ADMIN') };
+    return { nom: contenu.sub, email: contenu.email, admin: contenu.scope.split(' ').includes('ROLE_ADMIN') };
 }
-
-// cache seulement les boutons : la vraie protection est faite par @PreAuthorize dans les microservices
-export const estAdmin = () => utilisateur()?.admin === true;
 
 export function deconnecter() {
     sessionStorage.removeItem(CLE_TOKEN);
@@ -137,6 +134,15 @@ export const reparations = {
     ajouter: (appareilId, description) => post(REPARATION + 'add', { corps: { id: 0, coutTotal: 0, appareilId, description } }),
     ajouterPiece: (reparationId, pieceId, quantite) => post(REPARATION + 'addpiece', { params: { reparationId, pieceId, quantite } }),
     terminer: (reparationId, mainOeuvre) => post(REPARATION + 'terminer', { params: { reparationId, mainOeuvre } })
+};
+
+// données du client connecté : chaque microservice le reconnaît avec l'email placé dans le JWT
+export const espaceClient = {
+    appareils: () => get(APPAREIL + 'mesappareils'),
+    reparations: () => get(REPARATION + 'mesreparations'),
+    lignes: id => get(REPARATION + 'mesreparations/' + id + '/lignes'),
+    notifications: () => get(NOTIFICATION + 'mesnotifications'),
+    marquerLue: id => post(NOTIFICATION + 'mesnotifications/marquerlue', { params: { id } })
 };
 
 export const notifications = {
